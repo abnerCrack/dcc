@@ -1,0 +1,72 @@
+#!/bin/bash
+# dcc — Direct Claude Container
+# Standalone Claude Code CLI in Docker. No NanoClaw dependency.
+#
+# Usage:
+#   dcc                    # interactive session in ~/ClaudeCode
+#   dcc /path/to/project   # use custom working directory
+#   dcc -p "prompt"        # one-shot prompt
+#   dcc build              # rebuild the dcc image
+#   dcc [claude args...]   # all args forwarded to claude CLI
+#
+# Auth: ~/.dcc/.env (ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN)
+
+set -e
+
+DCC_DIR="$HOME/.dcc"
+ENV_FILE="$DCC_DIR/.env"
+IMAGE="dcc:latest"
+WORKSPACE="$HOME/ClaudeCode"
+
+# --- Subcommand: build ---
+if [ "${1:-}" = "build" ]; then
+  echo "Building dcc image..."
+  docker build -t "$IMAGE" "$DCC_DIR"
+  exit $?
+fi
+
+# --- Auth ---
+if [ ! -f "$ENV_FILE" ]; then
+  echo "Error: No auth config found at $ENV_FILE"
+  echo "Create it with one of:"
+  echo "  echo 'ANTHROPIC_API_KEY=sk-...' > $ENV_FILE"
+  echo "  echo 'CLAUDE_CODE_OAUTH_TOKEN=...' > $ENV_FILE"
+  exit 1
+fi
+
+source "$ENV_FILE"
+
+AUTH_ARGS=()
+if [ -n "$ANTHROPIC_API_KEY" ]; then
+  AUTH_ARGS+=(-e "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY")
+elif [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+  AUTH_ARGS+=(-e "CLAUDE_CODE_OAUTH_TOKEN=$CLAUDE_CODE_OAUTH_TOKEN")
+else
+  echo "Error: $ENV_FILE must contain ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN"
+  exit 1
+fi
+
+# --- Detect workspace ---
+if [ $# -gt 0 ] && [ -d "$1" ]; then
+  WORKSPACE="$(cd "$1" && pwd)"
+  shift
+fi
+mkdir -p "$WORKSPACE"
+
+# --- Check image exists ---
+if ! docker image inspect "$IMAGE" &>/dev/null; then
+  echo "Image '$IMAGE' not found. Building..."
+  docker build -t "$IMAGE" "$DCC_DIR"
+fi
+
+# --- Run ---
+exec docker run -it --rm \
+  --name "dcc-$$" \
+  "${AUTH_ARGS[@]}" \
+  -e "TZ=$(date +%Z 2>/dev/null || echo UTC)" \
+  -v "$HOME/.claude:/home/node/.claude" \
+  -v "$HOME/.claude.json:/home/node/.claude.json" \
+  -v "$WORKSPACE:/workspace" \
+  -w /workspace \
+  "$IMAGE" \
+  "$@"
