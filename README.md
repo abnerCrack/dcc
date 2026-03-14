@@ -41,15 +41,19 @@ With **dcc**, Claude has the same power — but only inside a disposable contain
 
 ## Install
 
+One-liner:
+
 ```bash
-git clone git@github.com:abnerCrack/dcc.git ~/.dcc
-cd ~/.dcc
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/abnerCrack/dcc/main/install.sh | bash
 ```
 
-## Setup
+Or clone:
 
-Add your Anthropic credentials:
+```bash
+git clone https://github.com/abnerCrack/dcc.git ~/.dcc && ~/.dcc/install.sh
+```
+
+Then add credentials:
 
 ```bash
 # Option A: API key
@@ -57,12 +61,6 @@ echo 'ANTHROPIC_API_KEY=sk-ant-...' > ~/.dcc/.env
 
 # Option B: OAuth token (Claude Pro/Max subscription)
 echo 'CLAUDE_CODE_OAUTH_TOKEN=...' > ~/.dcc/.env
-```
-
-Build the Docker image:
-
-```bash
-dcc build
 ```
 
 ## Usage
@@ -143,15 +141,19 @@ dcc build
 
 ## 安装
 
+一行命令：
+
 ```bash
-git clone git@github.com:abnerCrack/dcc.git ~/.dcc
-cd ~/.dcc
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/abnerCrack/dcc/main/install.sh | bash
 ```
 
-## 配置
+或者 clone：
 
-添加 Anthropic 认证凭据：
+```bash
+git clone https://github.com/abnerCrack/dcc.git ~/.dcc && ~/.dcc/install.sh
+```
+
+然后添加认证凭据：
 
 ```bash
 # 方式 A：API 密钥
@@ -159,12 +161,6 @@ echo 'ANTHROPIC_API_KEY=sk-ant-...' > ~/.dcc/.env
 
 # 方式 B：OAuth 令牌（Claude Pro/Max 订阅）
 echo 'CLAUDE_CODE_OAUTH_TOKEN=...' > ~/.dcc/.env
-```
-
-构建 Docker 镜像：
-
-```bash
-dcc build
 ```
 
 ## 使用方法
